@@ -5,11 +5,12 @@ api-version: '1.16'
 author: Nilsson03
 commands:
   progamerules:
-    description: Reloads the ProGameRules configuration.
+    description: Manages worlds and their game rules.
     aliases: [pgr]
-    usage: /<command> reload
-    permission: progamerules.reload
 permissions:
+  progamerules.manage:
+    description: Allows managing game rules in loaded worlds.
+    default: op
   progamerules.reload:
     description: Allows reloading the ProGameRules configuration.
     default: op
