@@ -1,9 +1,10 @@
 package ru.nilsson03.gamerules.api.rule;
 
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-@AllArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public final class RuleValue<T> {
     private final RuleType type;
@@ -58,6 +59,6 @@ public final class RuleValue<T> {
 
     @Override
     public String toString() {
-        return "RuleValue{type=BOOLEAN, value=true}";
+        return "RuleValue{type=" +  type.name() + " , value=" + value + "}";
     }
 }
