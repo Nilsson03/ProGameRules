@@ -44,12 +44,16 @@ public final class WorldRulesService {
     }
 
     public World getSelectedWorld(Player player) {
-        UUID worldId = selectedWorlds.get(player.getUniqueId());
-        World world = worldId == null ? player.getWorld() : manager.getLoadedWorld(worldId);
+        World world = findSelectedWorld(player);
         if (world == null) {
             send(player, "world.unloaded");
         }
         return world;
+    }
+
+    public World findSelectedWorld(Player player) {
+        UUID worldId = selectedWorlds.get(player.getUniqueId());
+        return worldId == null ? player.getWorld() : manager.getLoadedWorld(worldId);
     }
 
     public void listRules(CommandSender sender, World world) {

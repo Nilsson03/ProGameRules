@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 
@@ -41,13 +42,17 @@ public final class WorldRulesManager {
 
     public Map<String, RuleValue<?>> getRules(World world) {
         Map<String, RuleValue<?>> rules = new TreeMap<>();
-        for (String key : adapter.getRuleKeys(world.getUID())) {
+        for (String key : getRuleKeys(world)) {
             RuleValue<?> value = getRule(world, key);
             if (value != null) {
                 rules.put(key, value);
             }
         }
         return rules;
+    }
+
+    public Set<String> getRuleKeys(World world) {
+        return adapter.getRuleKeys(world.getUID());
     }
 
     public RuleValue<?> getRule(World world, String key) {
