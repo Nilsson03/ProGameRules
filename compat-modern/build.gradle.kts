@@ -17,6 +17,15 @@ repositories {
 }
 
 dependencies {
+    val spigotApi = "org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT"
     implementation(project(":api"))
-    compileOnly("org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT")
+    compileOnly(spigotApi)
+    testImplementation(spigotApi)
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
