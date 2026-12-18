@@ -36,6 +36,7 @@ public final class ProGameRulesTabCompleter implements TabCompleter {
         int last = args.length - 1;
         String prefix = last < 0 ? "" : args[last];
         boolean canManage = sender.hasPermission("progamerules.manage");
+        boolean canReload = sender.hasPermission("progamerules.reload");
         if (last < 1) {
             if (canManage) {
                 MANAGEMENT_COMMANDS.forEach(action -> addMatch(matches, action, prefix));
@@ -43,8 +44,11 @@ public final class ProGameRulesTabCompleter implements TabCompleter {
                     addMatch(matches, "world", prefix);
                 }
             }
-            if (sender.hasPermission("progamerules.reload")) {
+            if (canReload) {
                 addMatch(matches, "reload", prefix);
+            }
+            if (canManage || canReload) {
+                addMatch(matches, "help", prefix);
             }
         } else if (canManage) {
             completeArguments(sender, args, last, prefix, matches);

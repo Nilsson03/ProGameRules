@@ -13,22 +13,34 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import ru.nilsson03.gamerules.plugin.config.ConfigManager;
+import ru.nilsson03.gamerules.plugin.menu.RuleMenus;
 import ru.nilsson03.gamerules.plugin.service.WorldRulesService;
 
 public final class ProGameRulesCommand implements CommandExecutor {
     private final ConfigManager configManager;
     private final Logger logger;
     private final WorldRulesService worldRulesService;
+    private final RuleMenus menus;
 
-    public ProGameRulesCommand(ConfigManager configManager, Logger logger, WorldRulesService worldRulesService) {
+    public ProGameRulesCommand(ConfigManager configManager, Logger logger, WorldRulesService worldRulesService,
+                               RuleMenus menus) {
         this.configManager = configManager;
         this.logger = logger;
         this.worldRulesService = worldRulesService;
+        this.menus = menus;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
+            if (sender instanceof Player) {
+                menus.openWorlds((Player) sender);
+            } else {
+                sender.sendMessage(configManager.getMessage("world.player-only"));
+            }
+            return true;
+        }
+        if ("help".equalsIgnoreCase(args[0])) {
             if (sender.hasPermission("progamerules.manage") || sender.hasPermission("progamerules.reload")) {
                 sendUsage(sender, label);
             } else {

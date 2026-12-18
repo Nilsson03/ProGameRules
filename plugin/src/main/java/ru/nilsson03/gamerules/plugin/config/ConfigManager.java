@@ -17,6 +17,8 @@ public final class ConfigManager {
     private final JavaPlugin plugin;
     private YamlConfiguration config;
     private YamlConfiguration messages;
+    private InventoryLayout worldsMenu;
+    private InventoryLayout rulesMenu;
 
     public ConfigManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -38,8 +40,26 @@ public final class ConfigManager {
         YamlConfiguration newMessages = loadFile("messages.yml", null);
         newMessages.setDefaults("en".equals(locale) ? english : russian);
 
+        InventoryLayout newWorldsMenu = loadInventory("inventories/worlds.yml", "apply-all");
+        InventoryLayout newRulesMenu = loadInventory("inventories/rules.yml", "copy");
         config = newConfig;
         messages = newMessages;
+        worldsMenu = newWorldsMenu;
+        rulesMenu = newRulesMenu;
+    }
+
+    public InventoryLayout getWorldsMenu() {
+        return worldsMenu;
+    }
+
+    public InventoryLayout getRulesMenu() {
+        return rulesMenu;
+    }
+
+    private InventoryLayout loadInventory(String resource, String extraButton) {
+        YamlConfiguration yaml = loadFile(resource, null);
+        yaml.setDefaults(loadBundled(resource));
+        return new InventoryLayout(resource, yaml, extraButton);
     }
 
     public YamlConfiguration getConfig() {

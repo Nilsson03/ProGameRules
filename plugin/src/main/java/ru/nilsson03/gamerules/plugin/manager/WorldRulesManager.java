@@ -13,6 +13,7 @@ import org.bukkit.World;
 
 import ru.nilsson03.gamerules.api.GameRulesAdapter;
 import ru.nilsson03.gamerules.api.rule.RuleDefinition;
+import ru.nilsson03.gamerules.api.rule.RuleType;
 import ru.nilsson03.gamerules.api.rule.RuleValue;
 
 public final class WorldRulesManager {
@@ -68,6 +69,16 @@ public final class WorldRulesManager {
         return value == null ? Result.INVALID_VALUE : write(world, key, value);
     }
 
+    public Result setRuleFromMenu(World world, String key, RuleType expectedType, String input) {
+        RuleValue<?> current = getRule(world, key);
+        if (current == null || current.getType() != expectedType) {
+            return Result.UNAVAILABLE;
+        }
+        RuleValue<?> value = expectedType == RuleType.UNKNOWN
+                ? RuleValue.of(RuleType.UNKNOWN, input) : parseValue(current, input);
+        return value == null ? Result.INVALID_VALUE : write(world, key, value);
+    }
+
     public Map<String, Result> setRuleInAllWorlds(String key, String input) {
         Map<String, Result> results = new LinkedHashMap<>();
         for (World world : getLoadedWorlds()) {
@@ -89,8 +100,23 @@ public final class WorldRulesManager {
         if (source.getUID().equals(target.getUID())) {
             return Collections.emptyMap();
         }
+        return copyRules(getRules(source), target);
+    }
+
+    public Map<String, Map<String, Result>> copyRulesToAllWorlds(World source) {
+        Map<String, RuleValue<?>> snapshot = getRules(source);
+        Map<String, Map<String, Result>> results = new LinkedHashMap<>();
+        for (World target : getLoadedWorlds()) {
+            if (!source.getUID().equals(target.getUID())) {
+                results.put(target.getName(), copyRules(snapshot, target));
+            }
+        }
+        return results;
+    }
+
+    private Map<String, Result> copyRules(Map<String, RuleValue<?>> snapshot, World target) {
         Map<String, Result> results = new LinkedHashMap<>();
-        getRules(source).forEach((key, value) -> {
+        snapshot.forEach((key, value) -> {
             RuleValue<?> current = getRule(target, key);
             Result result = current != null && current.getType() == value.getType()
                     ? write(target, key, value)

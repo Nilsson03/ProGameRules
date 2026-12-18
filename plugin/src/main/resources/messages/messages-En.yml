@@ -23,6 +23,8 @@ world:
 command:
   no-permission: 'You do not have permission to run this command.'
   usage:
+    - '/<command> — open the worlds menu'
+    - '/<command> help — show the command list'
     - '/<command> list <world> — list the game rules'
     - '/<command> get <world> <rule> — show the current value'
     - '/<command> set <world> <rule> <value> — change the rule'

@@ -2,9 +2,9 @@ package ru.nilsson03.gamerules.plugin;
 
 import java.util.Objects;
 
+import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import lombok.Getter;
@@ -18,6 +18,8 @@ import ru.nilsson03.gamerules.plugin.command.ProGameRulesTabCompleter;
 import ru.nilsson03.gamerules.plugin.config.ConfigManager;
 import ru.nilsson03.gamerules.plugin.listener.PlayerQuitListener;
 import ru.nilsson03.gamerules.plugin.manager.WorldRulesManager;
+import ru.nilsson03.gamerules.plugin.menu.RuleMenuListener;
+import ru.nilsson03.gamerules.plugin.menu.RuleMenus;
 import ru.nilsson03.gamerules.plugin.service.WorldRulesService;
 import ru.nilsson03.gamerules.plugin.utils.ServerVersionUtil;
 
@@ -30,6 +32,7 @@ public class GameRules extends JavaPlugin {
     private GameRulesAdapter gameRulesAdapter;
     private RuleStorage storage;
     private WorldRulesManager worldRulesManager;
+    private RuleMenus ruleMenus;
 
     @Override
     public void onEnable() {
@@ -40,16 +43,21 @@ public class GameRules extends JavaPlugin {
         storage = new RuleStorage();
         worldRulesManager = new WorldRulesManager(getServer(), gameRulesAdapter);
         WorldRulesService worldRulesService = new WorldRulesService(worldRulesManager, configManager);
+        ruleMenus = new RuleMenus(this, configManager, worldRulesManager);
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(worldRulesService), this);
+        getServer().getPluginManager().registerEvents(new RuleMenuListener(ruleMenus), this);
         PluginCommand command = Objects.requireNonNull(getCommand("progamerules"),
                 "Missing progamerules command in plugin.yml");
-        command.setExecutor(new ProGameRulesCommand(configManager, getLogger(), worldRulesService));
+        command.setExecutor(new ProGameRulesCommand(configManager, getLogger(), worldRulesService, ruleMenus));
         command.setTabCompleter(new ProGameRulesTabCompleter(worldRulesManager, worldRulesService));
         instance = this;
     }
 
     @Override
     public void onDisable() {
+        if (ruleMenus != null) {
+            ruleMenus.closeAll();
+        }
         instance = null;
     }
 
