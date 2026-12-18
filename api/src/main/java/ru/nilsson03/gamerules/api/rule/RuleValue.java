@@ -1,5 +1,7 @@
 package ru.nilsson03.gamerules.api.rule;
 
+import java.util.Objects;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,6 +20,15 @@ public final class RuleValue<T> {
         return new RuleValue<>(RuleType.INTEGER, value);
     }
 
+    public static <T> RuleValue<T> of(RuleType type, T value) {
+        Objects.requireNonNull(type, "Rule type can't be null");
+        Objects.requireNonNull(value, "Rule value can't be null");
+        if (type != RuleType.UNKNOWN && type != RuleType.fromClass(value.getClass())) {
+            throw new IllegalArgumentException("Invalid value for rule type " + type);
+        }
+        return new RuleValue<>(type, value);
+    }
+    
     public int asInteger() {
         if (!isInteger()) {
             throw new IllegalStateException("Expected INTEGER, got " + type);
