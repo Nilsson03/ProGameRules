@@ -1,0 +1,7 @@
+rule:
+  not-found: 'Game rule not found.'
+  updated: 'Game rule updated.'
+  update-failed: 'Could not change the game rule.'
+reload:
+  success: 'Configuration reloaded.'
+  failed: 'Could not reload the configuration. Check the server log for details.'
