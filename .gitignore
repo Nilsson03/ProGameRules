@@ -6,3 +6,6 @@ build
 
 # Ignore IDE build output directories
 bin/
+
+# Ignore test sources in all modules
+**/src/test/
