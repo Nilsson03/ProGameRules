@@ -111,6 +111,9 @@ public final class WorldRulesManager {
             }
             return null;
         }
+        if (!current.isInteger()) {
+            return null;
+        }
         try {
             return RuleValue.ofInteger(Integer.parseInt(input));
         } catch (NumberFormatException exception) {
