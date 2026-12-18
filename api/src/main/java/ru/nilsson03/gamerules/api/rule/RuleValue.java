@@ -1,15 +1,13 @@
 package ru.nilsson03.gamerules.api.rule;
 
-import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
+@AllArgsConstructor
+@Getter
 public final class RuleValue<T> {
     private final RuleType type;
     private final T value;
-
-    private RuleValue(RuleType type, T value) {
-        this.type = Objects.requireNonNull(type, "Type of RuleValue can't be null");
-        this.value = value;
-    }
 
     public static RuleValue<Boolean> ofBoolean(boolean value) {
         return new RuleValue<>(RuleType.BOOLEAN, value);
@@ -39,14 +37,6 @@ public final class RuleValue<T> {
 
     public boolean isInteger() {
         return type == RuleType.INTEGER;
-    }
-
-    public RuleType getType() {
-        return type;
-    }
-
-    public T getValue() {
-        return value;
     }
 
     @Override
