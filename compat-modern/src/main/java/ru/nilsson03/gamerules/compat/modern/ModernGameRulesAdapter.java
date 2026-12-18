@@ -1,7 +1,6 @@
 package ru.nilsson03.gamerules.compat.modern;
 
 import java.util.LinkedHashSet;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,6 +12,7 @@ import org.bukkit.World;
 
 import ru.nilsson03.gamerules.api.GameRulesAdapter;
 import ru.nilsson03.gamerules.api.rule.RuleDefinition;
+import ru.nilsson03.gamerules.api.rule.RuleKeys;
 import ru.nilsson03.gamerules.api.rule.RuleType;
 import ru.nilsson03.gamerules.api.rule.RuleValue;
 
@@ -85,18 +85,19 @@ public final class ModernGameRulesAdapter implements GameRulesAdapter {
 
     private static GameRule<?> findRule(String name) {
         NamespacedKey key = NamespacedKey.fromString(name);
-        if (key == null && name.matches("[a-z][a-zA-Z0-9]*")) {
-            String snakeCase = name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
-            key = NamespacedKey.minecraft(snakeCase);
+        GameRule<?> rule = key == null ? null : Registry.GAME_RULE.get(key);
+        if (rule != null) {
+            return rule;
         }
-        return key == null ? null : Registry.GAME_RULE.get(key);
+        String modern = RuleKeys.toModern(name);
+        return modern == null ? null : Registry.GAME_RULE.get(NamespacedKey.minecraft(modern));
     }
 
     private static RuleType getRuleType(GameRule<?> rule) {
-        return rule.getType() == Boolean.class ? RuleType.BOOLEAN : RuleType.INTEGER;
+        return RuleType.fromClass(rule.getType());
     }
 
     private static <T> RuleValue<T> wrap(RuleType type, T value) {
-        return value == null ? null : new RuleValue<>(type, value);
+        return value == null ? null : RuleValue.of(type, value);
     }
 }

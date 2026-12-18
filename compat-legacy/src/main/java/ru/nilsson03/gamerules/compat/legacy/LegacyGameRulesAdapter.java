@@ -11,6 +11,7 @@ import org.bukkit.World;
 
 import ru.nilsson03.gamerules.api.GameRulesAdapter;
 import ru.nilsson03.gamerules.api.rule.RuleDefinition;
+import ru.nilsson03.gamerules.api.rule.RuleKeys;
 import ru.nilsson03.gamerules.api.rule.RuleType;
 import ru.nilsson03.gamerules.api.rule.RuleValue;
 
@@ -23,7 +24,7 @@ public final class LegacyGameRulesAdapter implements GameRulesAdapter {
     @Override
     public RuleValue<?> getValueByKey(UUID worldId, String key) {
         World world = getWorld(worldId);
-        GameRule<?> gameRule = GameRule.getByName(key);
+        GameRule<?> gameRule = findRule(key);
         return gameRule == null ? null : wrap(getRuleType(gameRule), world.getGameRuleValue(gameRule));
     }
 
@@ -64,7 +65,7 @@ public final class LegacyGameRulesAdapter implements GameRulesAdapter {
 
     @SuppressWarnings("unchecked")
     private static <T> GameRule<T> findRule(RuleDefinition<T> rule) {
-        GameRule<?> gameRule = GameRule.getByName(rule.getUniqueKey());
+        GameRule<?> gameRule = findRule(rule.getUniqueKey());
         if (gameRule == null) {
             return null;
         }
@@ -74,11 +75,20 @@ public final class LegacyGameRulesAdapter implements GameRulesAdapter {
         return (GameRule<T>) gameRule;
     }
 
+    private static GameRule<?> findRule(String key) {
+        GameRule<?> rule = GameRule.getByName(key);
+        if (rule != null) {
+            return rule;
+        }
+        String legacy = RuleKeys.toLegacy(key);
+        return legacy == null ? null : GameRule.getByName(legacy);
+    }
+
     private static RuleType getRuleType(GameRule<?> rule) {
-        return rule.getType() == Boolean.class ? RuleType.BOOLEAN : RuleType.INTEGER;
+        return RuleType.fromClass(rule.getType());
     }
 
     private static <T> RuleValue<T> wrap(RuleType type, T value) {
-        return value == null ? null : new RuleValue<>(type, value);
+        return value == null ? null : RuleValue.of(type, value);
     }
 }
