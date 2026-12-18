@@ -21,17 +21,24 @@ public final class LegacyGameRulesAdapter implements GameRulesAdapter {
     }
 
     @Override
+    public RuleValue<?> getValueByKey(UUID worldId, String key) {
+        World world = getWorld(worldId);
+        GameRule<?> gameRule = GameRule.getByName(key);
+        return gameRule == null ? null : wrap(getRuleType(gameRule), world.getGameRuleValue(gameRule));
+    }
+
+    @Override
     public <T> RuleValue<T> getValue(UUID worldId, RuleDefinition<T> rule) {
         World world = getWorld(worldId);
         GameRule<T> gameRule = findRule(rule);
-        return gameRule == null ? null : wrap(rule, world.getGameRuleValue(gameRule));
+        return gameRule == null ? null : wrap(rule.getValueType(), world.getGameRuleValue(gameRule));
     }
 
     @Override
     public <T> RuleValue<T> getDefaultValue(UUID worldId, RuleDefinition<T> rule) {
         World world = getWorld(worldId);
         GameRule<T> gameRule = findRule(rule);
-        return gameRule == null ? null : wrap(rule, world.getGameRuleDefault(gameRule));
+        return gameRule == null ? null : wrap(rule.getValueType(), world.getGameRuleDefault(gameRule));
     }
 
     @Override
@@ -61,14 +68,17 @@ public final class LegacyGameRulesAdapter implements GameRulesAdapter {
         if (gameRule == null) {
             return null;
         }
-        RuleType actualType = gameRule.getType() == Boolean.class ? RuleType.BOOLEAN : RuleType.INTEGER;
-        if (actualType != rule.getValueType()) {
+        if (getRuleType(gameRule) != rule.getValueType()) {
             throw new IllegalArgumentException("Invalid definition type for game rule " + rule.getUniqueKey());
         }
         return (GameRule<T>) gameRule;
     }
 
-    private static <T> RuleValue<T> wrap(RuleDefinition<T> rule, T value) {
-        return value == null ? null : new RuleValue<>(rule.getValueType(), value);
+    private static RuleType getRuleType(GameRule<?> rule) {
+        return rule.getType() == Boolean.class ? RuleType.BOOLEAN : RuleType.INTEGER;
+    }
+
+    private static <T> RuleValue<T> wrap(RuleType type, T value) {
+        return value == null ? null : new RuleValue<>(type, value);
     }
 }

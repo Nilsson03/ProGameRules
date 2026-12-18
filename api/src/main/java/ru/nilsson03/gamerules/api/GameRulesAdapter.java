@@ -11,6 +11,9 @@ public interface GameRulesAdapter {
     /** Возвращает ключи правил, доступных в указанном мире. */
     Set<String> getRuleKeys(UUID worldId);
 
+    /** Возвращает текущее значение по ключу, определяя его тип на сервере. */
+    RuleValue<?> getValueByKey(UUID worldId, String key);
+
     /** Возвращает текущее значение или null, если правило недоступно. */
     <T> RuleValue<T> getValue(UUID worldId, RuleDefinition<T> rule);
 
