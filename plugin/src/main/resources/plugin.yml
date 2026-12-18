@@ -2,6 +2,7 @@ name: ProGameRules
 version: '${version}'
 main: ru.nilsson03.gamerules.plugin.GameRules
 api-version: '1.16'
+author: Nilsson03
 commands:
   progamerules:
     description: Reloads the ProGameRules configuration.
