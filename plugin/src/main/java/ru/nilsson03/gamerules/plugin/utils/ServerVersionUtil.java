@@ -1,8 +1,13 @@
 package ru.nilsson03.gamerules.plugin.utils;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.bukkit.Bukkit;
 
 public class ServerVersionUtil {
+
+    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:\\.build\\.\\d+)?");
 
     public static final String NMS_VERSION;
 
@@ -70,12 +75,13 @@ public class ServerVersionUtil {
     }
 
     private static int[] parseVersion(String version) {
-        if (!version.matches("\\d+\\.\\d+(?:\\.\\d+)?")) {
+        Matcher matcher = VERSION_PATTERN.matcher(version);
+        if (!matcher.matches()) {
             return null;
         }
-        String[] parts = version.split("\\.");
-        return new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
-                parts.length == 3 ? Integer.parseInt(parts[2]) : 0};
+        String patch = matcher.group(3);
+        return new int[]{Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
+                patch == null ? 0 : Integer.parseInt(patch)};
     }
 
     /**
