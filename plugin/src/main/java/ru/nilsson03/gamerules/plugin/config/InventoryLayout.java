@@ -18,39 +18,66 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class InventoryLayout {
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-z-]+)}");
 
+    enum Type {
+        WORLDS("worlds", "previous", "next", "close", "apply-all"),
+        RULES("rules", "previous", "next", "close", "copy"),
+        APPLY_ALL_CONFIRMATION("apply-all-confirmation", "confirm", "cancel");
+
+        private final String name;
+        private final String[] buttons;
+
+        Type(String name, String... buttons) {
+            this.name = name;
+            this.buttons = buttons;
+        }
+
+        String layoutFile() {
+            return "inventories/" + name + ".yml";
+        }
+
+        String translationPath() {
+            return "menus." + name + ".";
+        }
+    }
+
     private final String file;
     private final YamlConfiguration config;
+    private final YamlConfiguration language;
+    private final String translationPath;
     private final int size;
     private final List<Integer> contentSlots;
 
-    InventoryLayout(String file, YamlConfiguration config, String extraButton) {
-        this.file = file;
+    InventoryLayout(YamlConfiguration config, Type type, YamlConfiguration language) {
+        this.file = type.layoutFile();
         this.config = config;
+        this.language = language;
+        this.translationPath = type.translationPath();
         size = config.getInt("size");
         if (size < 9 || size > 54 || size % 9 != 0) {
             throw invalid("size must be a multiple of 9 between 9 and 54");
         }
-        contentSlots = Collections.unmodifiableList(new ArrayList<>(config.getIntegerList("content-slots")));
-        if (contentSlots.isEmpty()) {
+        contentSlots = type == Type.APPLY_ALL_CONFIRMATION ? Collections.emptyList()
+                : Collections.unmodifiableList(new ArrayList<>(config.getIntegerList("content-slots")));
+        if (type != Type.APPLY_ALL_CONFIRMATION && contentSlots.isEmpty()) {
             throw invalid("content-slots must contain at least one slot");
         }
         Set<Integer> occupied = new HashSet<>();
         for (int slot : contentSlots) {
             validateSlot(occupied, slot);
         }
-        for (String button : new String[]{"previous", "next", "close", extraButton}) {
+        for (String button : type.buttons) {
             validateSlot(occupied, buttonSlot(button));
             material("buttons." + button + ".material");
         }
-        if ("copy".equals(extraButton)) {
-            for (String type : new String[]{"enabled", "disabled", "integer", "unknown"}) {
-                material("items.rule.materials." + type);
+        if (type == Type.RULES) {
+            for (String appearance : new String[]{"enabled", "disabled", "integer", "unknown"}) {
+                material("items.rule.materials." + appearance);
             }
-            String cancelWord = config.getString("input.cancel-word");
+            String cancelWord = text("input.cancel-word");
             if (cancelWord == null || cancelWord.trim().isEmpty()) {
                 throw invalid("input.cancel-word must not be empty");
             }
-        } else {
+        } else if (type == Type.WORLDS) {
             material("items.world.material");
         }
     }
@@ -69,11 +96,11 @@ public final class InventoryLayout {
     }
 
     public String text(String path) {
-        return config.getString(path);
+        return language.getString(translationPath + path);
     }
 
     public String text(String path, Map<String, String> placeholders) {
-        return render(config.getString(path), placeholders);
+        return render(text(path), placeholders);
     }
 
     public ItemStack item(String path, String materialPath, Map<String, String> placeholders) {
@@ -81,7 +108,7 @@ public final class InventoryLayout {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(text(path + ".name", placeholders));
         List<String> lore = new ArrayList<>();
-        for (String line : config.getStringList(path + ".lore")) {
+        for (String line : language.getStringList(translationPath + path + ".lore")) {
             lore.add(render(line, placeholders));
         }
         meta.setLore(lore);

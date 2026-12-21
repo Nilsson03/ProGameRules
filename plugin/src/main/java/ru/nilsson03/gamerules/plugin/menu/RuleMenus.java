@@ -70,7 +70,8 @@ public final class RuleMenus {
         addNavigation(menu, layout, page, fields, target -> openWorlds(player, source, target));
         button(menu, layout, "close", fields, source == null ? Player::closeInventory : this::openWorlds);
         if (source != null) {
-            button(menu, layout, "apply-all", fields, viewer -> copyToAll(viewer, source.getUID()));
+            button(menu, layout, "apply-all", fields, viewer -> openApplyAllConfirmation(viewer, source.getUID(),
+                    page.index));
         }
         show(player, menu);
     }
@@ -128,14 +129,30 @@ public final class RuleMenus {
 
         addNavigation(menu, layout, page, fields, target -> openRules(player, worldId, target));
         button(menu, layout, "close", fields, this::openWorlds);
-        button(menu, layout, "copy", fields, viewer -> {
-            World source = manager.getLoadedWorld(worldId);
-            if (source == null) {
-                missingWorld(viewer);
-            } else {
-                openWorlds(viewer, source, 0);
-            }
-        });
+        button(menu, layout, "copy", fields, viewer -> openCopyTargets(viewer, worldId, 0));
+        show(player, menu);
+    }
+
+    private void openCopyTargets(Player player, UUID sourceId, int page) {
+        World source = manager.getLoadedWorld(sourceId);
+        if (source == null) {
+            missingWorld(player);
+            return;
+        }
+        openWorlds(player, source, page);
+    }
+
+    private void openApplyAllConfirmation(Player player, UUID sourceId, int page) {
+        World source = manager.getLoadedWorld(sourceId);
+        if (source == null) {
+            missingWorld(player);
+            return;
+        }
+        InventoryLayout layout = config.getApplyAllConfirmationMenu();
+        Map<String, String> fields = fields("source", source.getName());
+        MenuView menu = view(layout, "title", fields);
+        button(menu, layout, "confirm", fields, viewer -> copyToAll(viewer, sourceId));
+        button(menu, layout, "cancel", fields, viewer -> openCopyTargets(viewer, sourceId, page));
         show(player, menu);
     }
 

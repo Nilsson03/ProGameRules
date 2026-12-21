@@ -1,39 +1,65 @@
-# Слоты считаются с нуля. Кнопки размещаются отдельно от слотов миров.
 size: 54
-title: '&0Миры ({page}/{pages})'
-copy-title: '&0Копирование ({page}/{pages})'
-content-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
+content-slots:
+  [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+  ]
 items:
   world:
     material: GRASS_BLOCK
-    name: '&a{world}'
-    lore:
-      - '&7Всего правил: &f{total}'
-      - '&7Включено: &a{enabled} &7| Выключено: &c{disabled}'
-      - '&7Числовых: &e{integer} &7| Неизвестных: &f{unknown}'
 buttons:
   previous:
     slot: 45
     material: ARROW
-    name: '&fПредыдущая страница'
-    lore: ['&7Страница {page} из {pages}']
   next:
     slot: 53
     material: ARROW
-    name: '&fСледующая страница'
-    lore: ['&7Страница {page} из {pages}']
   apply-all:
     slot: 48
     material: HOPPER
-    name: '&aПрименить ко всем'
-    lore: ['&7Копирует правила из мира {source} во все остальные загруженные миры.']
   close:
     slot: 49
     material: BARRIER
-    name: '&cЗакрыть'
-    lore: []
-messages:
-  no-permission: '&cУ вас нет права на управление правилами.'
-  unloaded: '&cМир больше не загружен.'
-  copied: '&aКопирование в {target}. Обновлено правил: {updated}. Пропущено: {skipped}. Отклонено: {rejected}.'
-  copied-all: '&aМиров обработано: {targets}. Обновлено правил: {updated}. Пропущено: {skipped}. Отклонено: {rejected}.'

@@ -1,0 +1,194 @@
+# Command, message, and menu text.
+rule:
+  not-found: "Game rule not found."
+  updated: "Game rule updated."
+  update-failed: "Could not change the game rule."
+  list: "Game rules for {0}"
+  entry: "{0} = {1}"
+  value: "In {1}, {0} = {2}."
+  changed: "Updated {0} in {1}."
+  unavailable: "{0} is unavailable in {1}."
+  invalid-value: "Invalid value for {0}. Use true, false, or an integer, depending on the rule type."
+  rejected: "The server rejected the change to {0} in {1}."
+  set-all: "Setting {0} in all loaded worlds."
+  copy: "Copying game rules from {0} to {1}."
+  batch-result: "Updated: {0}. Unavailable: {1}. Invalid value: {2}. Rejected by the server: {3}."
+world:
+  list: "Loaded worlds: {0}"
+  none: "No worlds are loaded."
+  selected: "Selected world: {0}."
+  not-found: "World {0} is missing or unloaded."
+  unloaded: "The selected world is unloaded. Choose another world with /pgr world <world>."
+  same: "Choose a different destination world."
+  player-only: "Only players can run this command."
+command:
+  no-permission: "You do not have permission to run this command."
+  usage:
+    - "/<command> — open the worlds menu"
+    - "/<command> help — show the command list"
+    - "/<command> list <world> — list the game rules"
+    - "/<command> get <world> <rule> — show the current value"
+    - "/<command> set <world> <rule> <value> — change the rule"
+    - "/<command> set * <rule> <value> — change the rule in all loaded worlds"
+    - "/<command> reset <world> <rule> — restore the default value"
+    - "/<command> copy <source-world> <target-world> — copy game rules"
+    - "/<command> reload — reload the configuration"
+reload:
+  success: "Configuration reloaded."
+  failed: "Could not reload the configuration. Check the server log for details."
+
+menus:
+  worlds:
+    title: "&0Worlds ({page}/{pages})"
+    copy-title: "&0Copy Rules ({page}/{pages})"
+    items:
+      world:
+        name: "&a{world}"
+        lore:
+          - "&7Total rules: &f{total}"
+          - "&7Enabled: &a{enabled} &7| Disabled: &c{disabled}"
+          - "&7Numeric: &e{integer} &7| Unknown: &f{unknown}"
+    buttons:
+      previous:
+        name: "&fPrevious Page"
+        lore: ["&7Page {page} of {pages}"]
+      next:
+        name: "&fNext Page"
+        lore: ["&7Page {page} of {pages}"]
+      apply-all:
+        name: "&aApply to All"
+        lore:
+          - "&7Copy the rules from &f{source}"
+          - "&7to all other loaded worlds."
+          - "&eClick to open the confirmation menu."
+      close:
+        name: "&cClose"
+        lore: []
+    messages:
+      no-permission: "&cYou do not have permission to manage game rules."
+      unloaded: "&cThe world is no longer loaded."
+      copied: "&aCopied to {target}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
+      copied-all: "&aWorlds processed: {targets}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
+  rules:
+    title: "&0{world} ({page}/{pages})"
+    items:
+      rule:
+        name: "&f{rule}"
+        lore:
+          - "&7{description}"
+          - "&7Current value: &f{value}"
+          - "&7Allowed values: &f{accepted}"
+          - "&e{action}"
+    buttons:
+      previous:
+        name: "&fPrevious Page"
+        lore: ["&7Page {page} of {pages}"]
+      next:
+        name: "&fNext Page"
+        lore: ["&7Page {page} of {pages}"]
+      copy:
+        name: "&aCopy to Another World"
+        lore: ["&7Choose the world to copy these rules to."]
+      close:
+        name: "&cClose"
+        lore: ["&7Return to the list of worlds."]
+    values:
+      enabled: "Enabled (true)"
+      disabled: "Disabled (false)"
+    accepted:
+      boolean: "true or false"
+      integer: "an integer"
+      unknown: "depends on the server rule"
+    actions:
+      boolean: "Click to toggle."
+      input: "Click to enter a value in chat."
+    input:
+      cancel-word: cancel
+      prompt: "&eEnter a new value for {rule} or type {cancel}."
+      title: "&eEnter a new value"
+      subtitle: "&7Type {cancel} to cancel"
+      unknown-warning: "&6The plugin does not validate values for this rule."
+      cancelled: "&7Change canceled."
+    messages:
+      updated: "&aUpdated {rule}."
+      unavailable: "&cThe rule {rule} is no longer available."
+      invalid-value: "&cEnter an integer for {rule}."
+      rejected: "&cThe server rejected the new value for {rule}."
+    description-fallback: "No description is available for this rule."
+    descriptions:
+      advance_time: "Allows the natural day-night cycle."
+      advance_weather: "Allows natural weather changes."
+      allow_entering_nether_using_portals: "Allows players to enter the Nether through portals."
+      block_drops: "Controls whether blocks drop items when broken."
+      block_explosion_drop_decay: "Reduces item drops from block explosions."
+      command_block_output: "Notifies administrators when command blocks run commands."
+      command_blocks_work: "Enables command blocks."
+      disable_elytra_movement_check: "Disables speed checks for players flying with elytra."
+      disable_player_movement_check: "Disables speed checks for player movement."
+      disable_raids: "Disables pillager raids."
+      do_fire_tick: "Controls whether fire spreads and goes out naturally."
+      allow_fire_ticks_away_from_player: "Allows fire to spread far from players."
+      drowning_damage: "Enables drowning damage."
+      elytra_movement_check: "Enables speed checks for players flying with elytra."
+      ender_pearls_vanish_on_death: "Removes thrown ender pearls when their owner dies."
+      entity_drops: "Controls whether entities other than mobs drop items."
+      fall_damage: "Enables fall damage."
+      fire_damage: "Enables fire damage."
+      fire_spread_radius_around_player: "Sets the radius around players where fire can spread."
+      forgive_dead_players: "Allows neutral mobs to stop pursuing a player when that player dies."
+      freeze_damage: "Enables freezing damage."
+      global_sound_events: "Allows certain sound events to be heard across the server."
+      immediate_respawn: "Makes players respawn immediately after death."
+      keep_inventory: "Preserves player inventory and experience on death."
+      lava_source_conversion: "Allows new lava source blocks to form."
+      limited_crafting: "Allows players to craft only recipes they have unlocked."
+      locator_bar: "Shows the locator bar with the positions of other players."
+      log_admin_commands: "Records administrator commands in the server log."
+      max_block_modifications: "Limits the number of blocks a single command can modify."
+      max_command_forks: "Limits the number of branches during command execution."
+      max_command_sequence_length: "Limits the length of a command sequence."
+      max_entity_cramming: "Limits how many entities can crowd together before taking damage."
+      max_minecart_speed: "Limits minecart speed when experimental physics are enabled."
+      max_snow_accumulation_height: "Limits how high snow can accumulate."
+      mob_drops: "Controls whether mobs drop loot."
+      mob_explosion_drop_decay: "Reduces item drops from mob explosions."
+      mob_griefing: "Allows mobs to modify blocks and pick up items."
+      natural_health_regeneration: "Allows players to regenerate health naturally."
+      player_movement_check: "Enables speed checks for player movement."
+      players_nether_portal_creative_delay: "Sets the Nether portal delay for players in Creative mode."
+      players_nether_portal_default_delay: "Sets the standard delay for entering a Nether portal."
+      players_sleeping_percentage: "Sets the percentage of players who must sleep to skip the night."
+      projectiles_can_break_blocks: "Allows projectiles to break certain blocks."
+      pvp: "Allows players to damage one another."
+      raids: "Enables pillager raids."
+      random_tick_speed: "Sets how often blocks receive random updates, such as plant growth."
+      reduced_debug_info: "Reduces the information shown on the debug screen."
+      respawn_radius: "Sets the maximum distance from the world spawn point where players can respawn."
+      send_command_feedback: "Shows the results of executed commands."
+      show_advancement_messages: "Shows advancement messages in chat."
+      show_death_messages: "Shows death messages in chat."
+      spawn_chunk_radius: "Sets the radius of chunks that stay loaded around the world spawn point."
+      spawn_mobs: "Allows mobs to spawn naturally."
+      spawn_monsters: "Allows monsters to spawn naturally."
+      spawn_patrols: "Allows pillager patrols to spawn."
+      spawn_phantoms: "Allows phantoms to spawn for players who have not slept for a long time."
+      spawn_wandering_traders: "Allows wandering traders to spawn."
+      spawn_wardens: "Allows wardens to spawn."
+      spawner_blocks_work: "Enables mob spawner blocks."
+      spectators_generate_chunks: "Allows spectators to generate chunks."
+      spread_vines: "Allows vines to spread."
+      tnt_explodes: "Allows TNT to explode."
+      tnt_explosion_drop_decay: "Reduces item drops from TNT explosions."
+      universal_anger: "Makes angry neutral mobs attack any player."
+      water_source_conversion: "Allows new water source blocks to form."
+  apply-all-confirmation:
+    title: "&0Apply rules to all worlds?"
+    buttons:
+      confirm:
+        name: "&aConfirm"
+        lore:
+          - "&7Copy the rules from &f{source}"
+          - "&7to all other loaded worlds."
+      cancel:
+        name: "&cCancel"
+        lore: ["&7Return to world selection."]
