@@ -7,4 +7,4 @@
 
 rootProject.name = "ProGameRules"
 
-include("api", "compat-legacy", "compat-modern", "plugin")
+include("api", "compat-legacy", "compat-modern", "inventory-api", "plugin")
