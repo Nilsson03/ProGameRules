@@ -32,9 +32,19 @@ tasks.processResources {
 }
 
 tasks.jar {
+    archiveBaseName.set(rootProject.name)
     val runtimeClasspath = configurations.runtimeClasspath
     dependsOn(runtimeClasspath)
     from(runtimeClasspath.map { classpath -> classpath.map { zipTree(it) } }) {
         exclude("META-INF/MANIFEST.MF")
     }
+}
+
+val copyPluginToTestServer by tasks.registering(Copy::class) {
+    from(tasks.jar.flatMap { it.archiveFile })
+    into("D:/Minecraft Develop/Test plugins/plugins")
+}
+
+tasks.build {
+    dependsOn(copyPluginToTestServer)
 }
