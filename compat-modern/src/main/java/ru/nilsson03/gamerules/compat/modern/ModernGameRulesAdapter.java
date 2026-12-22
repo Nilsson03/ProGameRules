@@ -1,11 +1,13 @@
 package ru.nilsson03.gamerules.compat.modern;
 
+import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
+import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.World;
@@ -17,13 +19,16 @@ import ru.nilsson03.gamerules.api.rule.RuleType;
 import ru.nilsson03.gamerules.api.rule.RuleValue;
 
 public final class ModernGameRulesAdapter implements GameRulesAdapter {
+
+    private static final Method GET_RULE_TYPE = resolveRuleTypeMethod();
+
     @Override
     public Set<String> getRuleKeys(UUID worldId) {
         World world = getWorld(worldId);
         Set<String> keys = new LinkedHashSet<>();
         for (GameRule<?> rule : Registry.GAME_RULE) {
-            if (world.getGameRuleValue(rule) != null) {
-                keys.add(rule.getKeyOrThrow().toString());
+            if (readWorldValue(world, rule) != null) {
+                keys.add(((Keyed) rule).getKey().toString());
             }
         }
         return keys;
@@ -33,34 +38,48 @@ public final class ModernGameRulesAdapter implements GameRulesAdapter {
     public RuleValue<?> getValueByKey(UUID worldId, String key) {
         World world = getWorld(worldId);
         GameRule<?> gameRule = findRule(key);
-        return gameRule == null ? null : wrap(getRuleType(gameRule), world.getGameRuleValue(gameRule));
+        if (gameRule == null) {
+            return null;
+        }
+        Object value = readWorldValue(world, gameRule);
+        return value == null ? null : RuleValue.of(getRuleType(gameRule), value);
     }
 
     @Override
     public <T> RuleValue<T> getValue(UUID worldId, RuleDefinition<T> rule) {
         World world = getWorld(worldId);
         GameRule<T> gameRule = findRule(rule);
-        return gameRule == null ? null : wrap(rule.getValueType(), world.getGameRuleValue(gameRule));
+        return gameRule == null ? null : wrap(rule.getValueType(), readWorldValue(world, gameRule));
     }
 
     @Override
     public <T> RuleValue<T> getDefaultValue(UUID worldId, RuleDefinition<T> rule) {
         World world = getWorld(worldId);
         GameRule<T> gameRule = findRule(rule);
-        return gameRule == null ? null : wrap(rule.getValueType(), world.getGameRuleDefault(gameRule));
+        return gameRule == null || readWorldValue(world, gameRule) == null
+                ? null
+                : wrap(rule.getValueType(), world.getGameRuleDefault(gameRule));
     }
 
     @Override
     public <T> boolean setValue(UUID worldId, RuleDefinition<T> rule, RuleValue<T> value) {
         World world = getWorld(worldId);
         GameRule<T> gameRule = findRule(rule);
-        if (gameRule == null) {
+        if (gameRule == null || readWorldValue(world, gameRule) == null) {
             return false;
         }
-        if (rule.getValueType() != value.getType() || !gameRule.getType().isInstance(value.getValue())) {
+        if (rule.getValueType() != value.getType() || !getValueClass(gameRule).isInstance(value.getValue())) {
             throw new IllegalArgumentException("Invalid value type for game rule " + rule.getUniqueKey());
         }
         return world.setGameRule(gameRule, value.getValue());
+    }
+
+    private static <T> T readWorldValue(World world, GameRule<T> rule) {
+        try {
+            return world.getGameRuleValue(rule);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 
     private static World getWorld(UUID worldId) {
@@ -94,7 +113,23 @@ public final class ModernGameRulesAdapter implements GameRulesAdapter {
     }
 
     private static RuleType getRuleType(GameRule<?> rule) {
-        return RuleType.fromClass(rule.getType());
+        return RuleType.fromClass(getValueClass(rule));
+    }
+
+    private static Method resolveRuleTypeMethod() {
+        try {
+            return GameRule.class.getMethod("getType");
+        } catch (NoSuchMethodException exception) {
+            throw new IllegalStateException("The server API does not expose GameRule.getType()", exception);
+        }
+    }
+
+    private static Class<?> getValueClass(GameRule<?> rule) {
+        try {
+            return (Class<?>) GET_RULE_TYPE.invoke(rule);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not read the game rule value type", exception);
+        }
     }
 
     private static <T> RuleValue<T> wrap(RuleType type, T value) {
