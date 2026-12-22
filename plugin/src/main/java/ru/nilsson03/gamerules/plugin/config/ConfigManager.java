@@ -22,6 +22,7 @@ public final class ConfigManager {
     private YamlConfiguration messages;
     private InventoryLayout worldsMenu;
     private InventoryLayout rulesMenu;
+    private InventoryLayout copyConfirmationMenu;
     private InventoryLayout applyAllConfirmationMenu;
 
     public ConfigManager(JavaPlugin plugin) {
@@ -36,11 +37,13 @@ public final class ConfigManager {
 
         InventoryLayout newWorldsMenu = loadInventory(Type.WORLDS, newMessages);
         InventoryLayout newRulesMenu = loadInventory(Type.RULES, newMessages);
+        InventoryLayout newCopyConfirmationMenu = loadInventory(Type.COPY_CONFIRMATION, newMessages);
         InventoryLayout newApplyAllConfirmationMenu = loadInventory(Type.APPLY_ALL_CONFIRMATION, newMessages);
         config = newConfig;
         messages = newMessages;
         worldsMenu = newWorldsMenu;
         rulesMenu = newRulesMenu;
+        copyConfirmationMenu = newCopyConfirmationMenu;
         applyAllConfirmationMenu = newApplyAllConfirmationMenu;
     }
 
@@ -50,6 +53,10 @@ public final class ConfigManager {
 
     public InventoryLayout getRulesMenu() {
         return rulesMenu;
+    }
+
+    public InventoryLayout getCopyConfirmationMenu() {
+        return copyConfirmationMenu;
     }
 
     public InventoryLayout getApplyAllConfirmationMenu() {

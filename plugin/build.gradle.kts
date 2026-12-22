@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":api"))
     implementation(project(":compat-legacy"))
     implementation(project(":compat-modern"))
+    implementation(project(":inventory-api"))
     compileOnly("org.spigotmc:spigot-api:1.16.5-R0.1-SNAPSHOT")
 }
 

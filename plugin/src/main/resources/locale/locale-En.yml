@@ -181,6 +181,17 @@ menus:
       tnt_explosion_drop_decay: "Reduces item drops from TNT explosions."
       universal_anger: "Makes angry neutral mobs attack any player."
       water_source_conversion: "Allows new water source blocks to form."
+  copy-confirmation:
+    title: "&0Copy rules?"
+    buttons:
+      confirm:
+        name: "&aConfirm"
+        lore:
+          - "&7Copy the rules from &f{source}"
+          - "&7to &f{target}&7."
+      cancel:
+        name: "&cCancel"
+        lore: ["&7Return to world selection."]
   apply-all-confirmation:
     title: "&0Apply rules to all worlds?"
     buttons:

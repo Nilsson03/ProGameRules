@@ -6,21 +6,26 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import ru.nilsson03.gamerules.inventory.InventoryMenuBuilder;
+import ru.nilsson03.gamerules.inventory.MenuPage;
+import ru.nilsson03.gamerules.inventory.Placeholders;
+
 public final class InventoryLayout {
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-z-]+)}");
 
     enum Type {
         WORLDS("worlds", "previous", "next", "close", "apply-all"),
         RULES("rules", "previous", "next", "close", "copy"),
+        COPY_CONFIRMATION("copy-confirmation", "confirm", "cancel"),
         APPLY_ALL_CONFIRMATION("apply-all-confirmation", "confirm", "cancel");
 
         private final String name;
@@ -56,9 +61,10 @@ public final class InventoryLayout {
         if (size < 9 || size > 54 || size % 9 != 0) {
             throw invalid("size must be a multiple of 9 between 9 and 54");
         }
-        contentSlots = type == Type.APPLY_ALL_CONFIRMATION ? Collections.emptyList()
-                : Collections.unmodifiableList(new ArrayList<>(config.getIntegerList("content-slots")));
-        if (type != Type.APPLY_ALL_CONFIRMATION && contentSlots.isEmpty()) {
+        boolean paginated = type == Type.WORLDS || type == Type.RULES;
+        contentSlots = paginated ? Collections.unmodifiableList(new ArrayList<>(config.getIntegerList("content-slots")))
+                : Collections.emptyList();
+        if (paginated && contentSlots.isEmpty()) {
             throw invalid("content-slots must contain at least one slot");
         }
         Set<Integer> occupied = new HashSet<>();
@@ -95,6 +101,22 @@ public final class InventoryLayout {
         return config.isInt(path) ? config.getInt(path) : -1;
     }
 
+    public void addButton(InventoryMenuBuilder menu, String name, Map<String, String> placeholders,
+                          Consumer<Player> action) {
+        menu.button(buttonSlot(name), buttonItem(name, placeholders), action);
+    }
+
+    public void addNavigation(InventoryMenuBuilder menu, MenuPage<?> page, Map<String, String> placeholders,
+                              BiConsumer<Player, Integer> openPage) {
+        menu.navigation(page, buttonSlot("previous"), () -> buttonItem("previous", placeholders),
+                buttonSlot("next"), () -> buttonItem("next", placeholders), openPage);
+    }
+
+    private ItemStack buttonItem(String name, Map<String, String> placeholders) {
+        String path = "buttons." + name;
+        return item(path, path + ".material", placeholders);
+    }
+
     public String text(String path) {
         return language.getString(translationPath + path);
     }
@@ -120,13 +142,7 @@ public final class InventoryLayout {
         if (text == null) {
             return "";
         }
-        Matcher matcher = PLACEHOLDER.matcher(text);
-        StringBuffer result = new StringBuffer();
-        while (matcher.find()) {
-            matcher.appendReplacement(result, Matcher.quoteReplacement(
-                    placeholders.getOrDefault(matcher.group(1), matcher.group())));
-        }
-        return ChatColor.translateAlternateColorCodes('&', matcher.appendTail(result).toString());
+        return ChatColor.translateAlternateColorCodes('&', Placeholders.replace(text, placeholders));
     }
 
     private void validateSlot(Set<Integer> occupied, int slot) {

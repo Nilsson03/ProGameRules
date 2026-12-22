@@ -1,0 +1,8 @@
+size: 9
+buttons:
+  confirm:
+    slot: 2
+    material: LIME_STAINED_GLASS_PANE
+  cancel:
+    slot: 6
+    material: RED_STAINED_GLASS_PANE

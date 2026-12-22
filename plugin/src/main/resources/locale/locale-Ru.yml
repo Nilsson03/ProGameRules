@@ -182,6 +182,17 @@ menus:
       tnt_explosion_drop_decay: "Уменьшает количество предметов после взрывов динамита."
       universal_anger: "Распространяет агрессию нейтральных мобов на всех игроков."
       water_source_conversion: "Разрешает образование новых источников воды."
+  copy-confirmation:
+    title: "&0Скопировать правила?"
+    buttons:
+      confirm:
+        name: "&aПодтвердить"
+        lore:
+          - "&7Скопировать правила из мира &f{source}"
+          - "&7в мир &f{target}&7."
+      cancel:
+        name: "&cОтклонить"
+        lore: ["&7Вернуться к выбору мира."]
   apply-all-confirmation:
     title: "&0Применить правила ко всем?"
     buttons:

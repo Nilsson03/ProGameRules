@@ -13,6 +13,7 @@ import ru.nilsson03.gamerules.api.GameRulesAdapter;
 import ru.nilsson03.gamerules.api.storage.RuleStorage;
 import ru.nilsson03.gamerules.compat.legacy.LegacyGameRulesAdapter;
 import ru.nilsson03.gamerules.compat.modern.ModernGameRulesAdapter;
+import ru.nilsson03.gamerules.inventory.InventoryMenus;
 import ru.nilsson03.gamerules.plugin.command.ProGameRulesCommand;
 import ru.nilsson03.gamerules.plugin.command.ProGameRulesTabCompleter;
 import ru.nilsson03.gamerules.plugin.config.ConfigManager;
@@ -43,8 +44,10 @@ public class GameRules extends JavaPlugin {
         storage = new RuleStorage();
         worldRulesManager = new WorldRulesManager(getServer(), gameRulesAdapter);
         WorldRulesService worldRulesService = new WorldRulesService(worldRulesManager, configManager);
-        ruleMenus = new RuleMenus(this, configManager, worldRulesManager);
-        getServer().getPluginManager().registerEvents(new PlayerQuitListener(worldRulesService), this);
+        InventoryMenus inventories = new InventoryMenus(this);
+        ruleMenus = new RuleMenus(this, configManager, worldRulesManager, inventories);
+        getServer().getPluginManager().registerEvents(inventories, this);
+        getServer().getPluginManager().registerEvents(new PlayerQuitListener(worldRulesService, ruleMenus), this);
         getServer().getPluginManager().registerEvents(new RuleMenuListener(ruleMenus), this);
         PluginCommand command = Objects.requireNonNull(getCommand("progamerules"),
                 "Missing progamerules command in plugin.yml");
