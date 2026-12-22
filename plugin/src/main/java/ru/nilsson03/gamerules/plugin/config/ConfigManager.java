@@ -7,9 +7,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.stream.Stream;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -33,19 +31,7 @@ public final class ConfigManager {
         YamlConfiguration newConfig = loadFile("config.yml");
         newConfig.setDefaults(loadBundled("config.yml"));
 
-        String configuredLocale = newConfig.getString("locale", "ru");
-        String locale = configuredLocale.trim().toLowerCase(Locale.ROOT);
-        if ("es".equals(locale)) {
-            locale = "en";
-        }
-        if (!"ru".equals(locale) && !"en".equals(locale)) {
-            plugin.getLogger().warning("Unsupported locale '" + configuredLocale + "', using ru");
-            locale = "ru";
-        }
-
-        YamlConfiguration russian = loadLanguage("lang-Ru.yml", true);
-        YamlConfiguration english = loadLanguage("lang-En.yml", false);
-        YamlConfiguration newMessages = "en".equals(locale) ? english : russian;
+        YamlConfiguration newMessages = loadLanguage(newConfig.getString("locale", "ru").trim());
 
         InventoryLayout newWorldsMenu = loadInventory(Type.WORLDS, newMessages);
         InventoryLayout newRulesMenu = loadInventory(Type.RULES, newMessages);
@@ -95,64 +81,58 @@ public final class ConfigManager {
         return message == null ? key : message;
     }
 
-    private YamlConfiguration loadLanguage(String fileName, boolean migrateRussian) {
-        String resource = "locale/" + fileName;
-        Path dataFolder = plugin.getDataFolder().toPath();
-        Path file = dataFolder.resolve(resource);
-        Path previousFile = dataFolder.resolve(fileName);
-        YamlConfiguration bundled = loadBundled(resource);
-        if (Files.notExists(file)) {
-            if (Files.isRegularFile(previousFile)) {
-                try {
-                    Files.createDirectories(file.getParent());
-                    Files.copy(previousFile, file);
-                } catch (IOException exception) {
-                    throw new IllegalStateException("Could not copy " + previousFile + " to " + file, exception);
-                }
-            } else if (importLegacyLanguage(bundled, migrateRussian)) {
-                try {
-                    bundled.save(file.toFile());
-                } catch (IOException exception) {
-                    throw new IllegalStateException("Could not save " + file, exception);
-                }
-            }
+    private YamlConfiguration loadLanguage(String locale) {
+        YamlConfiguration englishDefaults = loadBundled("locale/locale-En.yml");
+        YamlConfiguration russianDefaults = loadBundled("locale/locale-Ru.yml");
+        Path englishFile = installBundledLanguage("En", englishDefaults);
+        Path russianFile = installBundledLanguage("Ru", russianDefaults);
+        YamlConfiguration english = readFile(englishFile);
+        english.setDefaults(englishDefaults);
+        if ("en".equalsIgnoreCase(locale)) {
+            return english;
         }
-        YamlConfiguration language = loadFile(resource);
-        language.setDefaults(bundled);
+
+        boolean russian = "ru".equalsIgnoreCase(locale);
+        Path file = russian ? russianFile : findLanguage(locale);
+        if (file == null) {
+            plugin.getLogger().warning("Translation for locale '" + locale + "' was not found, using English");
+            return english;
+        }
+
+        YamlConfiguration language = readFile(file);
+        russianDefaults.setDefaults(english);
+        language.setDefaults(russian ? russianDefaults : english);
         return language;
     }
 
-    private boolean importLegacyLanguage(YamlConfiguration language, boolean russian) {
-        String oldFile = russian ? "messages-Ru.yml" : "messages-En.yml";
-        boolean changed = importLegacyText(language, oldFile, "");
-        changed |= importLegacyText(language, "messages/" + oldFile, "");
-        if (russian) {
-            changed |= importLegacyText(language, "messages.yml", "");
-            for (Type type : Type.values()) {
-                changed |= importLegacyText(language, type.layoutFile(), type.translationPath());
-            }
+    private Path findLanguage(String locale) {
+        Path directory = plugin.getDataFolder().toPath().resolve("locale");
+        if (Files.notExists(directory)) {
+            return null;
         }
-        return changed;
+        String fileName = "locale-" + locale + ".yml";
+        try (Stream<Path> files = Files.list(directory)) {
+            return files.filter(file -> file.getFileName().toString().equalsIgnoreCase(fileName))
+                    .filter(Files::isRegularFile)
+                    .sorted()
+                    .findFirst()
+                    .orElse(null);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not list translations in " + directory, exception);
+        }
     }
 
-    private boolean importLegacyText(YamlConfiguration language, String resource, String prefix) {
-        if (!Files.isRegularFile(plugin.getDataFolder().toPath().resolve(resource))) {
-            return false;
+    private Path installBundledLanguage(String code, YamlConfiguration bundled) {
+        Path existing = findLanguage(code);
+        if (existing != null) {
+            return existing;
         }
-        boolean changed = false;
-        for (Map.Entry<String, Object> entry : loadFile(resource).getValues(true).entrySet()) {
-            String key = prefix + entry.getKey();
-            Object value = entry.getValue();
-            Object previous = language.get(key);
-            boolean customDescription = key.startsWith(Type.RULES.translationPath() + "descriptions.");
-            boolean text = value instanceof String && (previous instanceof String || customDescription);
-            boolean lines = value instanceof List && previous instanceof List;
-            if ((text || lines) && !value.equals(previous)) {
-                language.set(key, value);
-                changed = true;
-            }
-        }
-        return changed;
+
+        String resource = "locale/locale-" + code + ".yml";
+        Path dataFolder = plugin.getDataFolder().toPath();
+        Path file = dataFolder.resolve(resource);
+        plugin.saveResource(resource, false);
+        return file;
     }
 
     private YamlConfiguration loadBundled(String resource) {
@@ -170,13 +150,15 @@ public final class ConfigManager {
     private YamlConfiguration loadFile(String resource) {
         Path dataFolder = plugin.getDataFolder().toPath();
         Path file = dataFolder.resolve(resource);
-        try {
-            if (Files.notExists(file)) {
-                plugin.saveResource(resource, false);
-            }
-            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-                return readYaml(reader);
-            }
+        if (Files.notExists(file)) {
+            plugin.saveResource(resource, false);
+        }
+        return readFile(file);
+    }
+
+    private static YamlConfiguration readFile(Path file) {
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            return readYaml(reader);
         } catch (IOException | InvalidConfigurationException exception) {
             throw new IllegalStateException("Could not load " + file, exception);
         }
