@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
+import org.bukkit.ChatColor;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -77,8 +78,18 @@ public final class ConfigManager {
     }
 
     public String getMessage(String key) {
+        return getMessage(key, new Object[0]);
+    }
+
+    public String getMessage(String key, Object... arguments) {
         String message = getMessages().getString(key);
-        return message == null ? key : message;
+        if (message == null) {
+            return key;
+        }
+        for (int index = 0; index < arguments.length; index++) {
+            message = message.replace("{" + index + "}", String.valueOf(arguments[index]));
+        }
+        return ChatColor.translateAlternateColorCodes('&', message);
     }
 
     private YamlConfiguration loadLanguage(String locale) {

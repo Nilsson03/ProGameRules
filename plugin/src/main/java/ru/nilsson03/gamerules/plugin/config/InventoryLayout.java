@@ -120,13 +120,13 @@ public final class InventoryLayout {
         if (text == null) {
             return "";
         }
-        Matcher matcher = PLACEHOLDER.matcher(ChatColor.translateAlternateColorCodes('&', text));
+        Matcher matcher = PLACEHOLDER.matcher(text);
         StringBuffer result = new StringBuffer();
         while (matcher.find()) {
             matcher.appendReplacement(result, Matcher.quoteReplacement(
                     placeholders.getOrDefault(matcher.group(1), matcher.group())));
         }
-        return matcher.appendTail(result).toString();
+        return ChatColor.translateAlternateColorCodes('&', matcher.appendTail(result).toString());
     }
 
     private void validateSlot(Set<Integer> occupied, int slot) {

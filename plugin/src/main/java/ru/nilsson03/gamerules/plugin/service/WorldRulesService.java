@@ -128,10 +128,6 @@ public final class WorldRulesService {
     }
 
     private void send(CommandSender sender, String key, Object... arguments) {
-        String message = config.getMessage(key);
-        for (int index = 0; index < arguments.length; index++) {
-            message = message.replace("{" + index + "}", String.valueOf(arguments[index]));
-        }
-        sender.sendMessage(message);
+        sender.sendMessage(config.getMessage(key, arguments));
     }
 }

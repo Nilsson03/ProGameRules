@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -23,7 +24,7 @@ public final class ProGameRulesCommand implements CommandExecutor {
     private final RuleMenus menus;
 
     public ProGameRulesCommand(ConfigManager configManager, Logger logger, WorldRulesService worldRulesService,
-                               RuleMenus menus) {
+            RuleMenus menus) {
         this.configManager = configManager;
         this.logger = logger;
         this.worldRulesService = worldRulesService;
@@ -73,7 +74,8 @@ public final class ProGameRulesCommand implements CommandExecutor {
 
     private void sendUsage(CommandSender sender, String label) {
         configManager.getMessages().getStringList("command.usage")
-                .forEach(line -> sender.sendMessage(line.replace("<command>", label)));
+                .forEach(line -> sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+                        line.replace("<command>", label))));
     }
 
     private boolean execute(CommandSender sender, String[] args) {
