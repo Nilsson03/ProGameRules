@@ -103,21 +103,21 @@ public final class ProGameRulesTabCompleter implements TabCompleter {
         }
 
         addWorlds(matches, args, 1, last, null);
-        World selected = sender instanceof Player ? service.findSelectedWorld((Player) sender) : null;
         if (last == 1) {
             if (setting) {
                 addMatch(matches, "*", prefix);
-            }
-            if (setting || "reset".equals(action)) {
-                addRules(matches, selected, prefix);
+            } else if ("reset".equals(action) && sender instanceof Player) {
+                addRules(matches, service.findSelectedWorld((Player) sender), prefix);
             }
             return;
         }
 
-        addRules(matches, manager.getLoadedWorld(join(args, 1, last)), prefix);
-        if (setting) {
-            World world = last == 2 ? selected : manager.getLoadedWorld(join(args, 1, last - 1));
-            addValues(matches, world, args[last - 1], prefix);
+        World target = manager.getLoadedWorld(join(args, 1, last));
+        addRules(matches, target, prefix);
+        if (setting && last > 2) {
+            addValues(matches, manager.getLoadedWorld(join(args, 1, last - 1)), args[last - 1], prefix);
+        } else if (setting && target == null && matches.isEmpty() && sender instanceof Player) {
+            addValues(matches, service.findSelectedWorld((Player) sender), args[last - 1], prefix);
         }
     }
 
