@@ -1,119 +1,134 @@
 # Command, message, and menu text.
 rule:
-  not-found: "Game rule not found."
-  updated: "Game rule updated."
-  update-failed: "Could not change the game rule."
-  list: "Game rules for {0}"
-  entry: "{0} = {1}"
-  value: "In {1}, {0} = {2}."
-  changed: "Updated {0} in {1}."
-  unavailable: "{0} is unavailable in {1}."
-  invalid-value: "Invalid value for {0}. Use true, false, or an integer, depending on the rule type."
-  rejected: "The server rejected the change to {0} in {1}."
-  set-all: "Setting {0} in all loaded worlds."
-  copy: "Copying game rules from {0} to {1}."
-  batch-result: "Updated: {0}. Unavailable: {1}. Invalid value: {2}. Rejected by the server: {3}."
+  not-found: "&8[&3&lPGR&8] &r&cGame rule not found."
+  updated: "&8[&3&lPGR&8] &r&aGame rule updated."
+  update-failed: "&8[&3&lPGR&8] &r&cCould not change the game rule."
+  list: "&8[&3&lPGR&8] &r&7Game rules for &f{0}&7"
+  entry: "&8[&3&lPGR&8] &r&7&f{0}&7 = &f{1}&7"
+  value: "&8[&3&lPGR&8] &r&7In &f{1}&7, &f{0}&7 = &f{2}&7."
+  changed: "&8[&3&lPGR&8] &r&aUpdated &f{0}&a in &f{1}&a."
+  unavailable: "&8[&3&lPGR&8] &r&c&f{0}&c is unavailable in &f{1}&c."
+  invalid-value: "&8[&3&lPGR&8] &r&cInvalid value for &f{0}&c. Use true, false, or an integer, depending on the rule type."
+  rejected: "&8[&3&lPGR&8] &r&cThe server rejected the change to &f{0}&c in &f{1}&c."
+  set-all: "&8[&3&lPGR&8] &r&7Setting &f{0}&7 in all loaded worlds."
+  copy: "&8[&3&lPGR&8] &r&7Copying game rules from &f{0}&7 to &f{1}&7."
+  batch-result: "&8[&3&lPGR&8] &r&7Updated: &f{0}&7. Unavailable: &f{1}&7. Invalid value: &f{2}&7. Rejected by the server: &f{3}&7."
 world:
-  list: "Loaded worlds: {0}"
-  none: "No worlds are loaded."
-  selected: "Selected world: {0}."
-  not-found: "World {0} is missing or unloaded."
-  unloaded: "The selected world is unloaded. Choose another world with /pgr world <world>."
-  same: "Choose a different destination world."
-  player-only: "Only players can run this command."
+  list: "&8[&3&lPGR&8] &r&7Loaded worlds: &f{0}&7"
+  none: "&8[&3&lPGR&8] &r&cNo worlds are loaded."
+  selected: "&8[&3&lPGR&8] &r&aSelected world: &f{0}&a."
+  not-found: "&8[&3&lPGR&8] &r&cWorld &f{0}&c is missing or unloaded."
+  unloaded: "&8[&3&lPGR&8] &r&cThe selected world is unloaded. Choose another world with /pgr world <world>."
+  same: "&8[&3&lPGR&8] &r&cChoose a different destination world."
+  player-only: "&8[&3&lPGR&8] &r&cOnly players can run this command."
 command:
-  no-permission: "You do not have permission to run this command."
+  no-permission: "&8[&3&lPGR&8] &r&cYou do not have permission to run this command."
   usage:
-    - "/<command> — open the worlds menu"
-    - "/<command> help — show the command list"
-    - "/<command> list <world> — list the game rules"
-    - "/<command> get <world> <rule> — show the current value"
-    - "/<command> set <world> <rule> <value> — change the rule"
-    - "/<command> set * <rule> <value> — change the rule in all loaded worlds"
-    - "/<command> reset <world> <rule> — restore the default value"
-    - "/<command> copy <source-world> <target-world> — copy game rules"
-    - "/<command> reload — reload the configuration"
+    - "&b/<command> &7— &7open the worlds menu"
+    - "&b/<command> help &7— &7show the command list"
+    - "&b/<command> list <world> &7— &7list the game rules"
+    - "&b/<command> get <world> <rule> &7— &7show the current value"
+    - "&b/<command> set <world> <rule> <value> &7— &7change the rule"
+    - "&b/<command> set * <rule> <value> &7— &7change the rule in all loaded worlds"
+    - "&b/<command> reset <world> <rule> &7— &7restore the default value"
+    - "&b/<command> copy <source-world> <target-world> &7— &7copy game rules"
+    - "&b/<command> reload &7— &7reload the configuration"
 reload:
-  success: "Configuration reloaded."
-  failed: "Could not reload the configuration. Check the server log for details."
+  success: "&8[&3&lPGR&8] &r&aConfiguration reloaded."
+  failed: "&8[&3&lPGR&8] &r&cCould not reload the configuration. Check the server log for details."
 
 menus:
   worlds:
-    title: "&0Worlds ({page}/{pages})"
-    copy-title: "&0Copy Rules ({page}/{pages})"
+    title: "&8Worlds • {page}/{pages}"
+    copy-title: "&8Copying • {page}/{pages}"
     items:
       world:
-        name: "&a{world}"
+        name: "&3&l◆ {world}"
         lore:
+          - "&7Manage game rules"
+          - ""
           - "&7Total rules: &f{total}"
-          - "&7Enabled: &a{enabled} &7| Disabled: &c{disabled}"
-          - "&7Numeric: &e{integer} &7| Unknown: &f{unknown}"
+          - ""
+          - "&a● &7Enabled: &a{enabled}"
+          - "&c● &7Disabled: &c{disabled}"
+          - "&6◆ &7Numeric: &6{integer}"
+          - "&8◇ &7Unknown: &f{unknown}"
+          - ""
+          - "&b» Select world"
     buttons:
       previous:
-        name: "&fPrevious Page"
-        lore: ["&7Page {page} of {pages}"]
+        name: "&b« Previous page"
+        lore: ["&7Page &f{page} &8/ &f{pages}"]
       next:
-        name: "&fNext Page"
-        lore: ["&7Page {page} of {pages}"]
+        name: "&b» Next page"
+        lore: ["&7Page &f{page} &8/ &f{pages}"]
       apply-all:
-        name: "&aApply to All"
+        name: "&6&l◆ Apply to all"
         lore:
           - "&7Copy the rules from &f{source}"
           - "&7to all other loaded worlds."
-          - "&eClick to open the confirmation menu."
+          - ""
+          - "&6» Open confirmation menu"
       close:
-        name: "&cClose"
+        name: "&c× Close"
         lore: []
     messages:
-      no-permission: "&cYou do not have permission to manage game rules."
-      unloaded: "&cThe world is no longer loaded."
-      copied: "&aCopied to {target}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
-      copied-all: "&aWorlds processed: {targets}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
+      no-permission: "&8[&3&lPGR&8] &r&cYou do not have permission to manage game rules."
+      unloaded: "&8[&3&lPGR&8] &r&cThe world is no longer loaded."
+      copied: "&8[&3&lPGR&8] &r&aCopied to {target}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
+      copied-all: "&8[&3&lPGR&8] &r&aWorlds processed: {targets}. Rules updated: {updated}. Skipped: {skipped}. Rejected: {rejected}."
   rules:
-    title: "&0{world} ({page}/{pages})"
+    title: "&8{world} • {page}/{pages}"
     items:
       rule:
-        name: "&f{rule}"
+        name: "&3&l{rule}"
         lore:
+          - "&7Game rule"
+          - ""
           - "&7{description}"
-          - "&7Current value: &f{value}"
-          - "&7Allowed values: &f{accepted}"
-          - "&e{action}"
+          - ""
+          - "&7Value: &f{value}"
+          - "&7Allowed: &f{accepted}"
+          - ""
+          - "&b» {action}"
     buttons:
       previous:
-        name: "&fPrevious Page"
-        lore: ["&7Page {page} of {pages}"]
+        name: "&b« Previous page"
+        lore: ["&7Page &f{page} &8/ &f{pages}"]
       next:
-        name: "&fNext Page"
-        lore: ["&7Page {page} of {pages}"]
+        name: "&b» Next page"
+        lore: ["&7Page &f{page} &8/ &f{pages}"]
       copy:
-        name: "&aCopy to Another World"
-        lore: ["&7Choose the world to copy these rules to."]
+        name: "&3&l⇄ Copy rules"
+        lore:
+          - "&7Transfer settings to another world."
+          - ""
+          - "&b» Select destination world"
       close:
-        name: "&cClose"
+        name: "&b« Back"
         lore: ["&7Return to the list of worlds."]
     values:
-      enabled: "Enabled (true)"
-      disabled: "Disabled (false)"
+      enabled: "&a● Enabled (true)"
+      disabled: "&c● Disabled (false)"
     accepted:
       boolean: "true or false"
       integer: "an integer"
       unknown: "depends on the server rule"
     actions:
-      boolean: "Click to toggle."
-      input: "Click to enter a value in chat."
+      boolean: "Toggle state"
+      input: "Change value in chat"
     input:
       cancel-word: cancel
-      prompt: "&eEnter a new value for {rule} or type {cancel}."
-      title: "&eEnter a new value"
-      subtitle: "&7Type {cancel} to cancel"
-      unknown-warning: "&6The plugin does not validate values for this rule."
-      cancelled: "&7Change canceled."
+      prompt: "&8[&3&lPGR&8] &r&7Enter a new value for &f{rule}&7 or &c{cancel}&7 to cancel."
+      title: "&bEnter a new value"
+      subtitle: "&7To cancel: &c{cancel}"
+      unknown-warning: "&8[&3&lPGR&8] &r&6Warning: &7the plugin does not validate values for this rule."
+      cancelled: "&8[&3&lPGR&8] &r&7Change canceled."
     messages:
-      updated: "&aUpdated {rule}."
-      unavailable: "&cThe rule {rule} is no longer available."
-      invalid-value: "&cEnter an integer for {rule}."
-      rejected: "&cThe server rejected the new value for {rule}."
+      updated: "&8[&3&lPGR&8] &r&aUpdated {rule}."
+      unavailable: "&8[&3&lPGR&8] &r&cThe rule {rule} is no longer available."
+      invalid-value: "&8[&3&lPGR&8] &r&cEnter an integer for {rule}."
+      rejected: "&8[&3&lPGR&8] &r&cThe server rejected the new value for {rule}."
     description-fallback: "No description is available for this rule."
     descriptions:
       advance_time: "Allows the natural day-night cycle."
@@ -182,24 +197,34 @@ menus:
       universal_anger: "Makes angry neutral mobs attack any player."
       water_source_conversion: "Allows new water source blocks to form."
   copy-confirmation:
-    title: "&0Copy rules?"
+    title: "&8Confirm copying"
     buttons:
       confirm:
-        name: "&aConfirm"
+        name: "&a&l✓ Confirm"
         lore:
           - "&7Copy the rules from &f{source}"
           - "&7to &f{target}&7."
+          - ""
+          - "&a» Confirm operation"
       cancel:
-        name: "&cCancel"
-        lore: ["&7Return to world selection."]
+        name: "&c&l× Cancel"
+        lore:
+          - "&7Return to world selection."
+          - ""
+          - "&c» Cancel operation"
   apply-all-confirmation:
-    title: "&0Apply rules to all worlds?"
+    title: "&8Confirm copying"
     buttons:
       confirm:
-        name: "&aConfirm"
+        name: "&a&l✓ Confirm"
         lore:
           - "&7Copy the rules from &f{source}"
           - "&7to all other loaded worlds."
+          - ""
+          - "&a» Confirm operation"
       cancel:
-        name: "&cCancel"
-        lore: ["&7Return to world selection."]
+        name: "&c&l× Cancel"
+        lore:
+          - "&7Return to world selection."
+          - ""
+          - "&c» Cancel operation"
